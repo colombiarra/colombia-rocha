@@ -1,7 +1,9 @@
 import { sitePath } from './paths'
+import rawProfile from './data/perfil.json'
+import rawProjects from './data/projetos.json'
 
 /*
- * ACERVO — tudo o que muda no site mora neste arquivo.
+ * ACERVO — tipos do conteúdo. Os dados moram em src/data/*.json (painel /admin).
  *
  * Projetos: a ordem de `projects` é a ordem dos discos. Animação 2D/3D e
  * computação gráfica vêm primeiro. Arquivos vão em `public/projetos/<slug>/`
@@ -96,130 +98,113 @@ export type Profile = {
   highlights?: string[]
 }
 
-const fromPdf = 'Imagem recortada do portfólio em PDF, em baixa resolução. Substituir pelo arquivo original.'
+/* ---------------- dados editáveis ----------------
+ * O conteúdo mora em `src/data/perfil.json` e `src/data/projetos.json`, que o
+ * painel em /admin edita. As funções abaixo limpam o que vem dos formulários
+ * (campos vazios, listas vazias) e entregam os tipos acima ao resto do site.
+ */
 
-export const profile: Profile = {
-  name: 'COLOMBIA ROCHA',
-  shortName: 'COLOMBIA',
-  subtitle: 'Designer e artista audiovisual',
-  roles: ['audiovisual', 'cênico', 'videomaker', 'criativo'],
-  intro: 'Oie, meu nome é Colombia :) Sou animadora 3D, VJ e designer, muito ligada à arte, com paixão por traduzir a experiência humana em mídias digitais.',
-  bio: [
-    'Animadora 3D, VJ e designer, muito ligada à arte, com paixão por traduzir a experiência humana em mídias digitais.',
-    'Graduanda em Computação Gráfica, transita entre animação 3D, visuais ao vivo, vídeo e design, com experiência em comunicação, marketing e produção audiovisual.',
-  ],
-  // Foto fora do ar por enquanto. Para voltar, tire as barras das linhas abaixo.
-  // portrait: {
-  //   kind: 'image',
-  //   src: '/acervo/retrato.webp',
-  //   alt: 'Retrato de COLOMBIA ROCHA sentada à mesa, de óculos e blusa verde de gola alta.',
-  //   provisional: fromPdf,
-  // },
-  email: 'colombiarra@gmail.com',
-  instagram: 'colombiarra',
-  location: 'Belo Horizonte, MG',
-  education: [
-    { course: 'Computação Gráfica', school: 'FUMEC', status: 'em curso' },
-    { course: 'Design Gráfico', school: 'UniBH' },
-    { course: 'Teatro', school: 'Cefart' },
-  ],
-  skills: [
-    'Animação 3D',
-    'Computação gráfica',
-    'VJ e visuais ao vivo',
-    'Motion design',
-    'Captura e edição de vídeo',
-    'Design para mídias sociais',
-    'Criação de conteúdo',
-    'Teasers corporativos',
-    'Gestão de redes sociais',
-  ],
-  software: [
-    { group: '3D e tempo real', items: ['Blender', 'Maya', 'Unity', 'Unreal Engine', 'TouchDesigner'] },
-    { group: 'Vídeo e design', items: ['After Effects', 'Photoshop', 'Illustrator', 'InDesign', 'Figma', 'CapCut'] },
-  ],
-  highlights: ['Animadora 3D', 'VJ', 'designer'],
+type Raw = Record<string, any> | null | undefined
+
+const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined)
+const texts = (value: unknown) => (Array.isArray(value) ? value.map(text).filter((v): v is string => !!v) : [])
+const ink = (value: unknown) => (value === 'light' || value === 'dark' ? value : undefined)
+
+function media(raw: Raw): Media | undefined {
+  const src = text(raw?.src)
+  if (!raw || !src) return undefined
+  const caption = text(raw.caption)
+  if (raw.kind === 'video') {
+    return { kind: 'video', src, label: text(raw.label) ?? 'Vídeo', poster: text(raw.poster), captions: text(raw.captions), caption }
+  }
+  if (raw.kind === 'embed') return { kind: 'embed', src: embedUrl(src), label: text(raw.label) ?? 'Vídeo', caption }
+  return { kind: 'image', src, alt: text(raw.alt) ?? '', caption }
 }
 
-// A ordem aqui é a ordem da galeria.
-export const projects: Project[] = [
-  {
-    title: 'Projeto 1',
-    slug: 'projeto-1',
-    category: 'Animação 3D',
-    role: null,
-    cover: { kind: 'color', color: '#5256a8' },
-    credits: [],
-    process: [],
-    demo: true,
-  },
-  {
-    title: 'Projeto 2',
-    slug: 'projeto-2',
-    category: 'Animação 2D',
-    role: null,
-    cover: { kind: 'color', color: '#242a49' },
-    credits: [],
-    process: [],
-    demo: true,
-  },
-  {
-    title: 'Projeto 3',
-    slug: 'projeto-3',
-    category: 'Motion design',
-    role: null,
-    cover: { kind: 'color', color: '#d46a4c' },
-    credits: [],
-    process: [],
-    demo: true,
-  },
-  {
-    title: 'Teaser corporativo',
-    slug: 'teaser-corporativo',
-    category: 'Vídeo institucional',
-    role: null,
-    tools: ['Premiere Pro'],
-    accent: '#1b8fd6',
-    cover: { kind: 'image', src: '/acervo/teaser.webp', alt: 'Equipe reunida em pé ao redor de uma mesa de café, em escritório com logotipo de neon azul.', ink: 'light' },
-    final: { kind: 'image', src: '/acervo/teaser.webp', alt: 'Equipe reunida em pé ao redor de uma mesa de café, em escritório com logotipo de neon azul.', caption: 'Quadro do teaser. O vídeo completo entra aqui.' },
-    credits: [],
-    process: [],
-    provisional: fromPdf,
-  },
-  {
-    title: 'Memostra',
-    slug: 'memostra',
-    category: 'Design para redes',
-    role: null,
-    tools: ['Illustrator', 'Photoshop'],
-    accent: '#e0a108',
-    cover: { kind: 'image', src: '/acervo/memostra.webp', alt: 'Story amarelo da Memostra com letras desenhadas à mão anunciando inscrições prorrogadas.', ink: 'light' },
-    final: { kind: 'image', src: '/acervo/memostra.webp', alt: 'Story amarelo da Memostra com letras desenhadas à mão anunciando inscrições prorrogadas até 30/04, exibido em um celular.', caption: 'Story de divulgação das inscrições.' },
-    credits: [],
-    process: [],
-    provisional: fromPdf,
-  },
-  {
-    title: 'Posts e edições',
-    slug: 'redes-sociais',
-    category: 'Redes sociais',
-    role: null,
-    tools: ['Premiere Pro', 'CapCut', 'Photoshop'],
-    accent: '#d7834f',
-    cover: { kind: 'image', src: '/acervo/fantasmas.webp', alt: 'Duas crianças brincando no mar ao pôr do sol, com texto sobreposto.', ink: 'light' },
-    final: { kind: 'image', src: '/acervo/fantasmas.webp', alt: 'Duas crianças brincando no mar ao pôr do sol, com o texto “Eu esqueço que fantasmas tem primos e ando como se nada na vida fosse se repetir”.' },
-    credits: [],
-    process: [
-      { kind: 'image', src: '/acervo/na-fita.webp', alt: 'Post azul-escuro “Estaremos na fita” com um foguete, anunciando estande na FITA.', caption: 'Na Fita — anúncio de estande' },
-      { kind: 'image', src: '/acervo/oferenda.webp', alt: 'Post em preto e branco de uma mesa posta ao ar livre, com o título Oferenda.', caption: 'Oferenda — divulgação de evento' },
-      { kind: 'image', src: '/acervo/grwm.webp', alt: 'Quadro de vídeo vertical em um brechó, com o texto GRWM com meus novos garimpos.', caption: 'GRWM — vídeo vertical' },
-      { kind: 'image', src: '/acervo/instalacao.webp', alt: 'Teto coberto por tecido iluminado por lâmpadas quentes, sobre um carro.', caption: 'Vídeo vertical' },
-      { kind: 'image', src: '/acervo/cachoeira.webp', alt: 'Cachoeira alta entre a mata, vista de baixo.', caption: 'Vídeo vertical' },
-      { kind: 'image', src: '/acervo/equipe.webp', alt: 'Equipe de clínica de máscara e touca pretas posando em consultório.', caption: 'Vídeo vertical' },
-    ],
-    provisional: fromPdf,
-  },
-]
+/** Aceita o link comum do YouTube/Vimeo e devolve o endereço de incorporação. */
+function embedUrl(url: string) {
+  const youtube = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/)
+  if (youtube) return `https://www.youtube-nocookie.com/embed/${youtube[1]}`
+  const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)
+  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`
+  return url
+}
+
+function cover(raw: Raw, title: string): Cover {
+  const image = raw?.kind === 'image' ? media({ ...raw, alt: text(raw.alt) ?? title }) : undefined
+  if (image?.kind === 'image') return { ...image, ink: ink(raw?.ink) }
+  return { kind: 'color', color: text(raw?.color) ?? '#5256a8', ink: ink(raw?.ink) }
+}
+
+export const slugify = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+
+function project(raw: Record<string, any>, index: number): Project {
+  const title = text(raw.title) ?? `Projeto ${index + 1}`
+  const tools = texts(raw.tools)
+  const summary = texts(raw.summary)
+  return {
+    title,
+    slug: slugify(text(raw.slug) ?? title) || `projeto-${index + 1}`,
+    category: text(raw.category) ?? '',
+    year: text(raw.year),
+    role: text(raw.role) ?? null,
+    tools: tools.length ? tools : undefined,
+    summary: summary.length ? summary : undefined,
+    cover: cover(raw.cover, title),
+    final: media(raw.final),
+    credits: (Array.isArray(raw.credits) ? raw.credits : [])
+      .map((c: Raw) => ({ role: text(c?.role) ?? '', name: text(c?.name) ?? '' }))
+      .filter((c: { role: string; name: string }) => c.role || c.name),
+    process: (Array.isArray(raw.process) ? raw.process : []).map(media).filter((m: Media | undefined): m is Media => !!m),
+    demo: raw.demo === true || undefined,
+    provisional: text(raw.provisional),
+    accent: text(raw.accent),
+  }
+}
+
+function uniqueSlugs(list: Project[]) {
+  const seen = new Map<string, number>()
+  return list.map((p) => {
+    const n = (seen.get(p.slug) ?? 0) + 1
+    seen.set(p.slug, n)
+    return n > 1 ? { ...p, slug: `${p.slug}-${n}` } : p
+  })
+}
+
+const rp = rawProfile as Record<string, any>
+const portraitSrc = text(rp.portrait?.src)
+
+export const profile: Profile = {
+  name: text(rp.name) ?? 'COLOMBIA ROCHA',
+  shortName: text(rp.shortName) ?? text(rp.name) ?? 'COLOMBIA',
+  subtitle: text(rp.subtitle) ?? '',
+  intro: text(rp.intro),
+  roles: texts(rp.roles),
+  bio: texts(rp.bio),
+  portrait: portraitSrc
+    ? { kind: 'image', src: portraitSrc, alt: text(rp.portrait.alt) ?? '', provisional: text(rp.portrait.provisional) }
+    : undefined,
+  email: text(rp.email),
+  instagram: text(rp.instagram)?.replace(/^@/, ''),
+  whatsapp: text(rp.whatsapp)?.replace(/\D/g, '') || undefined,
+  location: text(rp.location),
+  cv: text(rp.cv),
+  siteUrl: text(rp.siteUrl)?.replace(/\/+$/, ''),
+  education: (Array.isArray(rp.education) ? rp.education : [])
+    .map((e: Raw) => ({ course: text(e?.course) ?? '', school: text(e?.school) ?? '', status: text(e?.status) }))
+    .filter((e: { course: string }) => e.course),
+  skills: texts(rp.skills),
+  software: (Array.isArray(rp.software) ? rp.software : [])
+    .map((g: Raw) => ({ group: text(g?.group) ?? '', items: texts(g?.items) }))
+    .filter((g: { items: string[] }) => g.items.length),
+  highlights: texts(rp.highlights),
+}
+
+// A ordem da lista é a ordem da galeria.
+export const projects: Project[] = uniqueSlugs(
+  ((rawProjects as { projects?: Record<string, any>[] }).projects ?? []).map(project),
+)
 
 export function projectPath(project: Project) {
   return sitePath(`/projetos/${project.slug}/`)

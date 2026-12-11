@@ -10,9 +10,35 @@ npm run preview
 
 O build gera `dist/` com um `index.html` para cada projeto, Sobre e Contato. O GitHub Actions publica no Pages a cada push na branch `main`, usando o endereço e o caminho base do site nas configurações do Pages.
 
-## Onde mudar o conteúdo
+## Painel de edição (para a Colombia)
 
-Tudo fica em **`src/content.ts`**.
+O site tem um painel em **https://marianamarques01.github.io/colombia-rocha/admin/** para adicionar, editar, reordenar e apagar projetos, e mudar bio, contatos, formação, habilidades e programas, sem mexer em código.
+
+Cada **Salvar** no painel vira um commit na branch `main`; o GitHub Actions republica o site em 1–2 minutos. Fotos enviadas são convertidas para WebP e vão para `public/uploads/`.
+
+### Dar acesso (uma vez)
+
+1. A Colombia cria uma conta no GitHub.
+2. Em *Settings → Collaborators* deste repositório, convide a conta dela (papel **Write**). Ela aceita o convite pelo e-mail.
+3. Ela cria um token em *GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens*:
+   - *Repository access*: só `marianamarques01/colombia-rocha`
+   - *Permissions → Contents*: **Read and write**
+   - validade: até 1 ano (quando vencer, é só gerar outro).
+4. No painel, **Entrar Usando Token de Acesso** e colar o token. O navegador lembra.
+
+### Usar
+
+- **Projetos**: a lista é a ordem dos discos (arraste para reordenar). *Adicionar projeto* cria um novo; a lixeira apaga.
+- **Capa**: imagem quadrada (≥ 1200 px) ou uma cor.
+- **Peça final**: imagem, link do YouTube/Vimeo (o link normal serve) ou arquivo MP4. Vídeos grandes: prefira YouTube/Vimeo.
+- **Endereço da página**: vazio gera a partir do título. Evite mudar depois de divulgar o link.
+- **Perfil e contato**: bio, apresentação da home, e-mail, Instagram, WhatsApp, CV em PDF, formação, habilidades e programas.
+
+Para testar o painel localmente sem token: `npm run dev`, abra `http://localhost:5179/admin/index.html` no Chrome e use **Trabalhar com Repositório Local**, escolhendo a pasta do projeto.
+
+## Onde mudar o conteúdo (direto no código)
+
+O conteúdo fica em **`src/data/projetos.json`** e **`src/data/perfil.json`** (os mesmos arquivos que o painel edita). Os tipos e a limpeza dos dados ficam em `src/content.ts`; os campos do painel, em `public/admin/config.yml`.
 
 ### Projetos (`projects`)
 
@@ -24,7 +50,7 @@ Tudo fica em **`src/content.ts`**.
   - `ink: 'light' | 'dark'` força a cor do texto impresso no disco.
 - `final`: a peça final, exibida na “sala escura”. Aceita imagem, vídeo (`kind: 'video'`, com `poster` e legendas `.vtt`) ou YouTube/Vimeo (`kind: 'embed'`, URL de incorporação).
 - `process`: esboços, testes e bastidores, numerados como P.01, P.02…
-- `role`, `year`, `tools`, `summary`, `credits`: o que não for preenchido aparece como “a confirmar” / “a cadastrar”.
+- `role`, `year`, `tools`, `summary`, `credits`, `process`: o que não for preenchido aparece como “a confirmar” / “a cadastrar”.
 - `demo: true` marca projeto fictício (selo DEMO no disco e aviso na página). Apague ao trocar pelo trabalho real.
 - `provisional: '…'` mostra um aviso de material provisório.
 

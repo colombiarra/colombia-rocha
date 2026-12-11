@@ -1,0 +1,38 @@
+{
+  "name": "COLOMBIA ROCHA",
+  "shortName": "COLOMBIA",
+  "subtitle": "Designer e artista audiovisual",
+  "roles": ["audiovisual", "cênico", "videomaker", "criativo"],
+  "intro": "Oie, meu nome é Colombia :) Sou animadora 3D, VJ e designer, muito ligada à arte, com paixão por traduzir a experiência humana em mídias digitais.",
+  "bio": [
+    "Animadora 3D, VJ e designer, muito ligada à arte, com paixão por traduzir a experiência humana em mídias digitais.",
+    "Graduanda em Computação Gráfica, transita entre animação 3D, visuais ao vivo, vídeo e design, com experiência em comunicação, marketing e produção audiovisual."
+  ],
+  "highlights": ["Animadora 3D", "VJ", "designer"],
+  "email": "colombiarra@gmail.com",
+  "instagram": "colombiarra",
+  "whatsapp": "",
+  "location": "Belo Horizonte, MG",
+  "cv": "",
+  "siteUrl": "",
+  "education": [
+    { "course": "Computação Gráfica", "school": "FUMEC", "status": "em curso" },
+    { "course": "Design Gráfico", "school": "UniBH", "status": "" },
+    { "course": "Teatro", "school": "Cefart", "status": "" }
+  ],
+  "skills": [
+    "Animação 3D",
+    "Computação gráfica",
+    "VJ e visuais ao vivo",
+    "Motion design",
+    "Captura e edição de vídeo",
+    "Design para mídias sociais",
+    "Criação de conteúdo",
+    "Teasers corporativos",
+    "Gestão de redes sociais"
+  ],
+  "software": [
+    { "group": "3D e tempo real", "items": ["Blender", "Maya", "Unity", "Unreal Engine", "TouchDesigner"] },
+    { "group": "Vídeo e design", "items": ["After Effects", "Photoshop", "Illustrator", "InDesign", "Figma", "CapCut"] }
+  ]
+}

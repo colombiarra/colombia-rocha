@@ -625,13 +625,23 @@ function ProfileEditor({ profile, previews, upload, onChange }: {
         <Parsed label="Palavras que se alternam no subtítulo da home" hint="Separe por vírgula. A primeira é a que fica parada." value={profile.roles ?? []} {...comma} onChange={(roles) => set({ roles })} />
       </Card>
 
-      <Card title="Foto (página Sobre)" hint="Opcional.">
-        <MediaSlot accept="image/*" media={profile.portrait?.src ? { kind: 'image', src: profile.portrait.src } : undefined}
-          previews={previews} upload={upload} folder="perfil"
-          onChange={(m) => set((p) => ({ portrait: m ? { ...p.portrait, src: m.src } : undefined }))} />
-        {profile.portrait?.src && (
-          <Text label="Descrição da foto" value={profile.portrait.alt} onChange={(alt) => set({ portrait: { ...profile.portrait, alt } })} />
-        )}
+      <Card title="Fotos da página Sobre" hint="As duas fotos ao lado do texto de apresentação.">
+        {([['small', 'Foto pequena (à esquerda)'], ['large', 'Foto grande (à direita)']] as const).map(([key, label]) => {
+          const current: Raw | undefined = profile.aboutPhotos?.[key]
+          const setAlt = (alt: string) => set((p) => ({ aboutPhotos: { ...p.aboutPhotos, [key]: { ...p.aboutPhotos?.[key], alt } } }))
+          return (
+            <div className="field" key={key}>
+              <span className="field-label">{label}</span>
+              <MediaSlot accept="image/*" media={current?.src ? { kind: 'image', src: current.src } : undefined}
+                previews={previews} upload={upload} folder="perfil"
+                onChange={(m) => set((p) => ({ aboutPhotos: { ...p.aboutPhotos, [key]: m ? { alt: '', src: m.src } : undefined } }))} />
+              {current?.src && (
+                <Text label="Descrição da foto" hint="Para quem usa leitor de tela. Ex.: Retrato meu com luz vermelha." value={current.alt}
+                  onChange={setAlt} />
+              )}
+            </div>
+          )
+        })}
       </Card>
 
       <Card title="Contato">

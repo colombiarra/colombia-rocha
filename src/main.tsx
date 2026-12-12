@@ -459,6 +459,7 @@ function Highlight({ text, terms = [] }: { text: string; terms?: string[] }) {
 /** The about article: on its own page (/sobre/) and below the discs on the home. */
 function AboutContent({ id }: { id?: string }) {
   const portrait = profile.portrait
+  const { small, large } = profile.aboutPhotos
   const [lede, ...rest] = profile.bio
   return (
       <article className="about-page" id={id}>
@@ -467,12 +468,16 @@ function AboutContent({ id }: { id?: string }) {
           <p className="about-kicker"><span>Sobre</span>{profile.location && <span>{profile.location}</span>}</p>
           <h1 className="about-statement"><Highlight text={lede ?? profile.subtitle} terms={profile.highlights} /></h1>
           {rest.length > 0 && <div className="about-more">{rest.map((p) => <p key={p}>{p}</p>)}</div>}
-          <figure className="about-photo about-photo-camera">
-            <img src={sitePath('/acervo/sobre-camera.webp')} alt="Câmera exibindo um retrato de Colombia com iluminação vermelha e azul." loading="lazy" />
-          </figure>
-          <figure className="about-photo about-photo-portrait">
-            <img src={sitePath('/acervo/sobre-retrato.webp')} alt="Retrato de Colombia com cabelo escuro e maquiagem artística, iluminada pelo sol." loading="lazy" />
-          </figure>
+          {small && (
+            <figure className="about-photo about-photo-camera">
+              <img src={sitePath(small.src)} alt={small.alt} loading="lazy" />
+            </figure>
+          )}
+          {large && (
+            <figure className="about-photo about-photo-portrait">
+              <img src={sitePath(large.src)} alt={large.alt} loading="lazy" />
+            </figure>
+          )}
           {portrait && (
             <figure className="portrait">
               <img src={sitePath(portrait.src)} alt={portrait.alt} />

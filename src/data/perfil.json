@@ -13,6 +13,16 @@
     "Animadora 3D, VJ e designer, muito ligada à arte, com paixão por traduzir a experiência humana em mídias digitais.",
     "Graduanda em Computação Gráfica, transita entre animação 3D, visuais ao vivo, vídeo e design, com experiência em comunicação, marketing e produção audiovisual."
   ],
+  "aboutPhotos": {
+    "small": {
+      "src": "/acervo/sobre-camera.webp",
+      "alt": "Câmera exibindo um retrato de Colombia com iluminação vermelha e azul."
+    },
+    "large": {
+      "src": "/uploads/perfil/20261212192606-28efb36b-0d76-472d-990c-74d9dc8127c8-jpg.webp",
+      "alt": "Colombia em pose, com casaco bordô e correntes, diante de uma parede clara."
+    }
+  },
   "highlights": [
     "Animadora 3D",
     "VJ",
@@ -74,8 +84,5 @@
         "CapCut"
       ]
     }
-  ],
-  "portrait": {
-    "src": "/uploads/perfil/20261212192606-28efb36b-0d76-472d-990c-74d9dc8127c8-jpg.webp"
-  }
+  ]
 }

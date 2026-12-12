@@ -80,6 +80,8 @@ export type Profile = {
   roles: string[]
   bio: string[]
   portrait?: ImageMedia & { provisional?: string }
+  /** As duas fotos do topo do Sobre: a pequena (câmera) e a grande (retrato). */
+  aboutPhotos: { small?: ImageMedia; large?: ImageMedia }
   email?: string
   instagram?: string
   /** Somente números com DDI, ex.: '5531999999999'. Deixe vazio para ocultar. */
@@ -181,6 +183,10 @@ function whatsapp(value?: string) {
 
 const rp = rawProfile as Record<string, any>
 const portraitSrc = text(rp.portrait?.src)
+const photo = (raw: Raw): ImageMedia | undefined => {
+  const src = text(raw?.src)
+  return src ? { kind: 'image', src, alt: text(raw?.alt) ?? '' } : undefined
+}
 
 export const profile: Profile = {
   name: text(rp.name) ?? 'COLOMBIA ROCHA',
@@ -192,6 +198,7 @@ export const profile: Profile = {
   portrait: portraitSrc
     ? { kind: 'image', src: portraitSrc, alt: text(rp.portrait.alt) ?? '', provisional: text(rp.portrait.provisional) }
     : undefined,
+  aboutPhotos: { small: photo(rp.aboutPhotos?.small), large: photo(rp.aboutPhotos?.large) },
   email: text(rp.email),
   instagram: text(rp.instagram)?.replace(/^@/, ''),
   whatsapp: whatsapp(text(rp.whatsapp)),

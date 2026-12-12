@@ -1,0 +1,12 @@
+# Servidor do painel do portfólio (Cloudflare Workers, plano gratuito).
+# Segredos (definidos com `npx wrangler secret put <NOME>`, nunca neste arquivo):
+#   GITHUB_TOKEN    token fine-grained só deste repositório: Contents (read/write) + Actions (read)
+#   PANEL_PASSWORD  a senha que a Colombia digita no painel
+name = "colombia-painel"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+REPO = "marianamarques01/colombia-rocha"
+BRANCH = "main"
+ALLOWED_ORIGINS = "https://marianamarques01.github.io,http://localhost:5179"

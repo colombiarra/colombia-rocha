@@ -12,33 +12,47 @@ O build gera `dist/` com um `index.html` para cada projeto, Sobre e Contato. O G
 
 ## Painel de edição (para a Colombia)
 
-O site tem um painel em **https://marianamarques01.github.io/colombia-rocha/admin/** para adicionar, editar, reordenar e apagar projetos, e mudar bio, contatos, formação, habilidades e programas, sem mexer em código.
+**https://marianamarques01.github.io/colombia-rocha/admin/** — entra com uma senha. Dá para criar, editar, reordenar e excluir projetos; trocar capas; enviar fotos e vídeos (arrastando ou escolhendo do computador/celular); e mudar apresentação, bio, contatos, CV, formação, habilidades e programas.
 
-Cada **Salvar** no painel vira um commit na branch `main`; o GitHub Actions republica o site em 1–2 minutos. Fotos enviadas são convertidas para WebP e vão para `public/uploads/`.
+- As mudanças ficam guardadas no navegador até ela clicar em **Publicar no site**. Se a aba fechar sem querer, o painel recupera o rascunho.
+- Publicar cria um commit na `main`; o GitHub Actions republica o site em 1–2 minutos e o painel avisa quando ficou pronto.
+- Fotos são reduzidas (até 2400 px) e convertidas para WebP no navegador. Vídeos sobem como estão, até **70 MB**; mais que isso, use um link do YouTube/Vimeo (o painel aceita o link normal). O vídeo ganha uma imagem de capa automática.
+- Os arquivos vão para `public/uploads/<projeto>/`.
 
-### Dar acesso (uma vez)
+### Como funciona
 
-1. A Colombia cria uma conta no GitHub.
-2. Em *Settings → Collaborators* deste repositório, convide a conta dela (papel **Write**). Ela aceita o convite pelo e-mail.
-3. Ela cria um token em *GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens*:
-   - *Repository access*: só `marianamarques01/colombia-rocha`
-   - *Permissions → Contents*: **Read and write**
-   - validade: até 1 ano (quando vencer, é só gerar outro).
-4. No painel, **Entrar Usando Token de Acesso** e colar o token. O navegador lembra.
+```
+painel (admin/ + src/admin/)  →  servidor na Cloudflare (painel-servidor/)  →  API do GitHub  →  commit na main  →  Pages
+```
 
-### Usar
+O servidor guarda o token do GitHub e confere a senha. Ele só deixa passar o que o painel usa neste repositório: ler a branch, enviar arquivos, mudar `src/data/*.json` e `public/uploads/`, e avançar a `main` sem forçar. A sessão dura 30 dias; trocar a senha derruba todas as sessões.
 
-- **Projetos**: a lista é a ordem dos discos (arraste para reordenar). *Adicionar projeto* cria um novo; a lixeira apaga.
-- **Capa**: imagem quadrada (≥ 1200 px) ou uma cor.
-- **Peça final**: imagem, link do YouTube/Vimeo (o link normal serve) ou arquivo MP4. Vídeos grandes: prefira YouTube/Vimeo.
-- **Endereço da página**: vazio gera a partir do título. Evite mudar depois de divulgar o link.
-- **Perfil e contato**: bio, apresentação da home, e-mail, Instagram, WhatsApp, CV em PDF, formação, habilidades e programas.
+### Instalar o servidor (uma vez)
 
-Para testar o painel localmente sem token: `npm run dev`, abra `http://localhost:5179/admin/index.html` no Chrome e use **Trabalhar com Repositório Local**, escolhendo a pasta do projeto.
+1. Crie uma conta grátis em https://dash.cloudflare.com/sign-up.
+2. Crie um token no GitHub: *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*.
+   - *Repository access*: **Only select repositories** → `colombia-rocha`
+   - *Permissions*: **Contents: Read and write** e **Actions: Read-only**
+   - Validade: 1 ano (anote para renovar).
+3. No terminal, dentro de `painel-servidor/`:
+   ```sh
+   npm install
+   npx wrangler login                    # abre o navegador para entrar na Cloudflare
+   npx wrangler deploy                   # mostra o endereço: https://colombia-painel.<você>.workers.dev
+   npx wrangler secret put GITHUB_TOKEN  # cole o token do passo 2
+   npx wrangler secret put PANEL_PASSWORD  # a senha da Colombia
+   ```
+4. Ponha o endereço do passo 3 em `SERVER`, no topo de `src/admin/api.ts`, e publique.
+
+**Trocar a senha:** `npx wrangler secret put PANEL_PASSWORD` de novo. **Renovar o token:** gere outro e rode `npx wrangler secret put GITHUB_TOKEN`.
+
+### Testar o painel localmente
+
+`VITE_PAINEL_URL=http://localhost:8787 npm run dev` e, em outro terminal, `npx wrangler dev --port 8787` dentro de `painel-servidor/` (com os segredos num arquivo `painel-servidor/.dev.vars`, que não vai para o Git). Painel em `http://localhost:5173/admin/`. Cuidado: assim ele publica de verdade na `main`.
 
 ## Onde mudar o conteúdo (direto no código)
 
-O conteúdo fica em **`src/data/projetos.json`** e **`src/data/perfil.json`** (os mesmos arquivos que o painel edita). Os tipos e a limpeza dos dados ficam em `src/content.ts`; os campos do painel, em `public/admin/config.yml`.
+O conteúdo fica em **`src/data/projetos.json`** e **`src/data/perfil.json`** (os mesmos arquivos que o painel edita). Os tipos e a limpeza dos dados ficam em `src/content.ts`; o painel, em `src/admin/`.
 
 ### Projetos (`projects`)
 

@@ -115,9 +115,9 @@ function media(raw: Raw): Media | undefined {
   if (!raw || !src) return undefined
   const caption = text(raw.caption)
   if (raw.kind === 'video') {
-    return { kind: 'video', src, label: text(raw.label) ?? 'Vídeo', poster: text(raw.poster), captions: text(raw.captions), caption }
+    return { kind: 'video', src, label: text(raw.label) ?? caption ?? 'Vídeo', poster: text(raw.poster), captions: text(raw.captions), caption }
   }
-  if (raw.kind === 'embed') return { kind: 'embed', src: embedUrl(src), label: text(raw.label) ?? 'Vídeo', caption }
+  if (raw.kind === 'embed') return { kind: 'embed', src: embedUrl(src), label: text(raw.label) ?? caption ?? 'Vídeo', caption }
   return { kind: 'image', src, alt: text(raw.alt) ?? '', caption }
 }
 
@@ -172,6 +172,13 @@ function uniqueSlugs(list: Project[]) {
   })
 }
 
+/** Só números, com DDI; número brasileiro sem o 55 (DDD + número) ganha o 55. */
+function whatsapp(value?: string) {
+  const digits = value?.replace(/\D/g, '') ?? ''
+  if (!digits) return undefined
+  return digits.length === 10 || digits.length === 11 ? `55${digits}` : digits
+}
+
 const rp = rawProfile as Record<string, any>
 const portraitSrc = text(rp.portrait?.src)
 
@@ -187,7 +194,7 @@ export const profile: Profile = {
     : undefined,
   email: text(rp.email),
   instagram: text(rp.instagram)?.replace(/^@/, ''),
-  whatsapp: text(rp.whatsapp)?.replace(/\D/g, '') || undefined,
+  whatsapp: whatsapp(text(rp.whatsapp)),
   location: text(rp.location),
   cv: text(rp.cv),
   siteUrl: text(rp.siteUrl)?.replace(/\/+$/, ''),

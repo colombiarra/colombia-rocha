@@ -33,6 +33,12 @@ function withMeta(html: string, meta: Meta) {
 }
 
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      // O site e o painel de edição (admin/), publicados juntos.
+      input: { main: resolve(__dirname, 'index.html'), admin: resolve(__dirname, 'admin/index.html') },
+    },
+  },
   plugins: [{
     name: 'portfolio-static-routes',
     apply: 'build',

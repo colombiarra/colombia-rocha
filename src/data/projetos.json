@@ -4,58 +4,135 @@
       "title": "Projeto 1",
       "slug": "projeto-1",
       "category": "Animação 3D",
-      "cover": { "kind": "color", "color": "#5256a8" },
+      "cover": {
+        "kind": "color",
+        "color": "#5256a8"
+      },
       "demo": true
     },
     {
       "title": "Projeto 2",
       "slug": "projeto-2",
       "category": "Animação 2D",
-      "cover": { "kind": "color", "color": "#242a49" },
+      "cover": {
+        "kind": "color",
+        "color": "#ff40ff"
+      },
       "demo": true
     },
     {
       "title": "Projeto 3",
       "slug": "projeto-3",
       "category": "Motion design",
-      "cover": { "kind": "color", "color": "#d46a4c" },
+      "cover": {
+        "kind": "color",
+        "color": "#d46a4c"
+      },
       "demo": true
     },
     {
       "title": "Teaser corporativo",
       "slug": "teaser-corporativo",
       "category": "Vídeo institucional",
-      "tools": ["Premiere Pro"],
+      "tools": [
+        "Premiere Pro"
+      ],
       "accent": "#1b8fd6",
-      "cover": { "kind": "image", "src": "/acervo/teaser.webp", "alt": "Equipe reunida em pé ao redor de uma mesa de café, em escritório com logotipo de neon azul.", "ink": "light" },
-      "final": { "kind": "image", "src": "/acervo/teaser.webp", "alt": "Equipe reunida em pé ao redor de uma mesa de café, em escritório com logotipo de neon azul.", "caption": "Quadro do teaser. O vídeo completo entra aqui." },
+      "cover": {
+        "kind": "image",
+        "src": "/acervo/teaser.webp",
+        "alt": "Equipe reunida em pé ao redor de uma mesa de café, em escritório com logotipo de neon azul.",
+        "ink": "light"
+      },
+      "final": {
+        "kind": "image",
+        "src": "/acervo/teaser.webp",
+        "alt": "Equipe reunida em pé ao redor de uma mesa de café, em escritório com logotipo de neon azul.",
+        "caption": "Quadro do teaser. O vídeo completo entra aqui."
+      },
       "provisional": "Imagem recortada do portfólio em PDF, em baixa resolução. Substituir pelo arquivo original."
     },
     {
       "title": "Memostra",
       "slug": "memostra",
       "category": "Design para redes",
-      "tools": ["Illustrator", "Photoshop"],
+      "tools": [
+        "Illustrator",
+        "Photoshop"
+      ],
       "accent": "#e0a108",
-      "cover": { "kind": "image", "src": "/acervo/memostra.webp", "alt": "Story amarelo da Memostra com letras desenhadas à mão anunciando inscrições prorrogadas.", "ink": "light" },
-      "final": { "kind": "image", "src": "/acervo/memostra.webp", "alt": "Story amarelo da Memostra com letras desenhadas à mão anunciando inscrições prorrogadas até 30/04, exibido em um celular.", "caption": "Story de divulgação das inscrições." },
+      "cover": {
+        "kind": "image",
+        "src": "/acervo/memostra.webp",
+        "alt": "Story amarelo da Memostra com letras desenhadas à mão anunciando inscrições prorrogadas.",
+        "ink": "light"
+      },
+      "final": {
+        "kind": "image",
+        "src": "/acervo/memostra.webp",
+        "alt": "Story amarelo da Memostra com letras desenhadas à mão anunciando inscrições prorrogadas até 30/04, exibido em um celular.",
+        "caption": "Story de divulgação das inscrições."
+      },
       "provisional": "Imagem recortada do portfólio em PDF, em baixa resolução. Substituir pelo arquivo original."
     },
     {
       "title": "Posts e edições",
       "slug": "redes-sociais",
       "category": "Redes sociais",
-      "tools": ["Premiere Pro", "CapCut", "Photoshop"],
+      "tools": [
+        "Premiere Pro",
+        "CapCut",
+        "Photoshop"
+      ],
       "accent": "#d7834f",
-      "cover": { "kind": "image", "src": "/acervo/fantasmas.webp", "alt": "Duas crianças brincando no mar ao pôr do sol, com texto sobreposto.", "ink": "light" },
-      "final": { "kind": "image", "src": "/acervo/fantasmas.webp", "alt": "Duas crianças brincando no mar ao pôr do sol, com o texto “Eu esqueço que fantasmas tem primos e ando como se nada na vida fosse se repetir”." },
+      "cover": {
+        "kind": "image",
+        "src": "/acervo/fantasmas.webp",
+        "alt": "Duas crianças brincando no mar ao pôr do sol, com texto sobreposto.",
+        "ink": "light"
+      },
+      "final": {
+        "kind": "image",
+        "src": "/acervo/fantasmas.webp",
+        "alt": "Duas crianças brincando no mar ao pôr do sol, com o texto “Eu esqueço que fantasmas tem primos e ando como se nada na vida fosse se repetir”."
+      },
       "process": [
-        { "kind": "image", "src": "/acervo/na-fita.webp", "alt": "Post azul-escuro “Estaremos na fita” com um foguete, anunciando estande na FITA.", "caption": "Na Fita — anúncio de estande" },
-        { "kind": "image", "src": "/acervo/oferenda.webp", "alt": "Post em preto e branco de uma mesa posta ao ar livre, com o título Oferenda.", "caption": "Oferenda — divulgação de evento" },
-        { "kind": "image", "src": "/acervo/grwm.webp", "alt": "Quadro de vídeo vertical em um brechó, com o texto GRWM com meus novos garimpos.", "caption": "GRWM — vídeo vertical" },
-        { "kind": "image", "src": "/acervo/instalacao.webp", "alt": "Teto coberto por tecido iluminado por lâmpadas quentes, sobre um carro.", "caption": "Vídeo vertical" },
-        { "kind": "image", "src": "/acervo/cachoeira.webp", "alt": "Cachoeira alta entre a mata, vista de baixo.", "caption": "Vídeo vertical" },
-        { "kind": "image", "src": "/acervo/equipe.webp", "alt": "Equipe de clínica de máscara e touca pretas posando em consultório.", "caption": "Vídeo vertical" }
+        {
+          "kind": "image",
+          "src": "/acervo/na-fita.webp",
+          "alt": "Post azul-escuro “Estaremos na fita” com um foguete, anunciando estande na FITA.",
+          "caption": "Na Fita — anúncio de estande"
+        },
+        {
+          "kind": "image",
+          "src": "/acervo/oferenda.webp",
+          "alt": "Post em preto e branco de uma mesa posta ao ar livre, com o título Oferenda.",
+          "caption": "Oferenda — divulgação de evento"
+        },
+        {
+          "kind": "image",
+          "src": "/acervo/grwm.webp",
+          "alt": "Quadro de vídeo vertical em um brechó, com o texto GRWM com meus novos garimpos.",
+          "caption": "GRWM — vídeo vertical"
+        },
+        {
+          "kind": "image",
+          "src": "/acervo/instalacao.webp",
+          "alt": "Teto coberto por tecido iluminado por lâmpadas quentes, sobre um carro.",
+          "caption": "Vídeo vertical"
+        },
+        {
+          "kind": "image",
+          "src": "/acervo/cachoeira.webp",
+          "alt": "Cachoeira alta entre a mata, vista de baixo.",
+          "caption": "Vídeo vertical"
+        },
+        {
+          "kind": "image",
+          "src": "/acervo/equipe.webp",
+          "alt": "Equipe de clínica de máscara e touca pretas posando em consultório.",
+          "caption": "Vídeo vertical"
+        }
       ],
       "provisional": "Imagem recortada do portfólio em PDF, em baixa resolução. Substituir pelo arquivo original."
     }

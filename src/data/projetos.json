@@ -11,14 +11,27 @@
       "demo": true
     },
     {
-      "title": "Projeto 2",
+      "title": "Motion para SASHA Learning",
       "slug": "projeto-2",
-      "category": "Animação 2D",
+      "category": "Motion design",
       "cover": {
-        "kind": "color",
-        "color": "#ff40ff"
+        "kind": "image",
+        "src": "/uploads/projeto-2/20261213194541-captura-de-tela-2026-12-13-164523.webp",
+        "alt": "",
+        "ink": "light"
       },
-      "demo": true
+      "demo": true,
+      "role": "Motion design",
+      "year": "2026",
+      "tools": [
+        "Figma",
+        "After Effects"
+      ],
+      "final": {
+        "kind": "video",
+        "src": "/uploads/projeto-2/20261213194611-sacha-vertical.mp4",
+        "poster": "/uploads/projeto-2/20261213194611-sacha-vertical-capa.webp"
+      }
     },
     {
       "title": "Projeto 3",
@@ -40,15 +53,13 @@
       "accent": "#1b8fd6",
       "cover": {
         "kind": "image",
-        "src": "/acervo/teaser.webp",
-        "alt": "Equipe reunida em pé ao redor de uma mesa de café, em escritório com logotipo de neon azul.",
+        "src": "",
+        "alt": "",
         "ink": "light"
       },
       "final": {
-        "kind": "image",
-        "src": "/acervo/teaser.webp",
-        "alt": "Equipe reunida em pé ao redor de uma mesa de café, em escritório com logotipo de neon azul.",
-        "caption": "Quadro do teaser. O vídeo completo entra aqui."
+        "kind": "video",
+        "src": ""
       },
       "provisional": "Imagem recortada do portfólio em PDF, em baixa resolução. Substituir pelo arquivo original."
     },

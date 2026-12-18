@@ -20,9 +20,9 @@
   ],
   "email": "colombiarra@gmail.com",
   "instagram": "colombiarra",
-  "whatsapp": "",
+  "whatsapp": "31971168259",
   "location": "Belo Horizonte, MG",
-  "cv": "",
+  "cv": "/uploads/perfil/20261218213904-bruna-deboni-rocha-curriculo-editora-de-.pdf",
   "siteUrl": "",
   "education": [
     {
@@ -43,14 +43,12 @@
   ],
   "skills": [
     "Animação 3D",
-    "Computação gráfica",
-    "VJ e visuais ao vivo",
+    "Visuais ao vivo",
     "Motion design",
     "Captura e edição de vídeo",
-    "Design para mídias sociais",
+    "Design para social media",
     "Criação de conteúdo",
-    "Teasers corporativos",
-    "Gestão de redes sociais"
+    "Videomaking"
   ],
   "software": [
     {
@@ -58,7 +56,6 @@
       "items": [
         "Blender",
         "Maya",
-        "Unity",
         "Unreal Engine",
         "TouchDesigner"
       ]
@@ -67,6 +64,7 @@
       "group": "Vídeo e design",
       "items": [
         "After Effects",
+        "Premiere Pro",
         "Photoshop",
         "Illustrator",
         "InDesign",

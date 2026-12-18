@@ -1,9 +1,9 @@
 {
   "projects": [
     {
-      "title": "VFX",
+      "title": "Criação de universo",
       "slug": "projeto-1",
-      "category": "Efeitos especiais",
+      "category": "VFX e Efeitos especiais",
       "cover": {
         "kind": "image",
         "src": "/uploads/projeto-1/20261218213711-captura-de-tela-2026-12-18-183659.webp",

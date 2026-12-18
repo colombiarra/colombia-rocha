@@ -1,20 +1,34 @@
 {
   "projects": [
     {
-      "title": "Projeto 1 auauua",
+      "title": "VFX",
       "slug": "projeto-1",
-      "category": "Animação 3D",
+      "category": "Efeitos especiais",
       "cover": {
-        "kind": "color",
-        "color": "#5256a8"
+        "kind": "image",
+        "src": "/uploads/projeto-1/20261218213711-captura-de-tela-2026-12-18-183659.webp",
+        "alt": "",
+        "ink": "light"
       },
       "demo": true,
       "process": [
         {
           "kind": "video",
-          "src": "/uploads/projeto-1/20261218183115-fundo-verde-1.mp4",
-          "poster": "/uploads/projeto-1/20261218183115-fundo-verde-1-capa.webp",
+          "src": "/uploads/projeto-1/20261218213455-vfx.mp4",
+          "poster": "/uploads/projeto-1/20261218213455-vfx-capa.webp",
           "caption": ""
+        }
+      ],
+      "role": "Mocap, tracking, green screening, motion, color grading",
+      "year": "2026",
+      "tools": [
+        "After Effects",
+        "Premiere Pro e Blender"
+      ],
+      "credits": [
+        {
+          "role": "Modelagem 3D",
+          "name": "Rafael Taranto"
         }
       ]
     },

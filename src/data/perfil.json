@@ -52,15 +52,6 @@
   ],
   "software": [
     {
-      "group": "3D e tempo real",
-      "items": [
-        "Blender",
-        "Maya",
-        "Unreal Engine",
-        "TouchDesigner"
-      ]
-    },
-    {
       "group": "Vídeo e design",
       "items": [
         "After Effects",
@@ -70,6 +61,15 @@
         "InDesign",
         "Figma",
         "CapCut"
+      ]
+    },
+    {
+      "group": "3D e tempo real",
+      "items": [
+        "Blender",
+        "Maya",
+        "Unreal Engine",
+        "TouchDesigner"
       ]
     }
   ]

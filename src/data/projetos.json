@@ -8,7 +8,15 @@
         "kind": "color",
         "color": "#5256a8"
       },
-      "demo": true
+      "demo": true,
+      "process": [
+        {
+          "kind": "video",
+          "src": "/uploads/projeto-1/20261218183115-fundo-verde-1.mp4",
+          "poster": "/uploads/projeto-1/20261218183115-fundo-verde-1-capa.webp",
+          "caption": ""
+        }
+      ]
     },
     {
       "title": "Motion para SASHA Learning",

@@ -12,7 +12,7 @@ O build gera `dist/` com um `index.html` para cada projeto, Sobre e Contato. O G
 
 ## Painel de edição (para a Colombia)
 
-**https://marianamarques01.github.io/colombia-rocha/admin/** — entra com uma senha. Dá para criar, editar, reordenar e excluir projetos; trocar capas; enviar fotos e vídeos (arrastando ou escolhendo do computador/celular); e mudar apresentação, bio, contatos, CV, formação, habilidades e programas.
+**https://colombiarra.github.io/colombia-rocha/admin/** — entra com uma senha. Dá para criar, editar, reordenar e excluir projetos; trocar capas; enviar fotos e vídeos (arrastando ou escolhendo do computador/celular); e mudar apresentação, bio, contatos, CV, formação, habilidades e programas.
 
 - As mudanças ficam guardadas no navegador até ela clicar em **Publicar no site**. Se a aba fechar sem querer, o painel recupera o rascunho.
 - Publicar cria um commit na `main`; o GitHub Actions republica o site em 1–2 minutos e o painel avisa quando ficou pronto.

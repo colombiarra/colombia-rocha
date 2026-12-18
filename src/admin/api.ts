@@ -5,9 +5,9 @@
 
 /** Endereço do servidor do painel. Em desenvolvimento, VITE_PAINEL_URL pode apontar para outro. */
 export const SERVER = (import.meta.env.VITE_PAINEL_URL as string | undefined) ?? 'https://colombia-painel.colombiafolio.workers.dev'
-export const REPO = 'marianamarques01/colombia-rocha'
+export const REPO = 'colombiarra/colombia-rocha'
 export const BRANCH = 'main'
-export const SITE = 'https://marianamarques01.github.io/colombia-rocha'
+export const SITE = 'https://colombiarra.github.io/colombia-rocha'
 
 const DATA = { projects: 'src/data/projetos.json', profile: 'src/data/perfil.json' } as const
 const TOKEN_KEY = 'painel.token'

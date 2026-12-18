@@ -7,6 +7,6 @@ main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
 [vars]
-REPO = "marianamarques01/colombia-rocha"
+REPO = "colombiarra/colombia-rocha"
 BRANCH = "main"
-ALLOWED_ORIGINS = "https://marianamarques01.github.io,http://localhost:5179"
+ALLOWED_ORIGINS = "https://colombiarra.github.io,http://localhost:5179"

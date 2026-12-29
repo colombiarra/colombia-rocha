@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
-import { catalogNumber, projectPath, projects, type Project } from './content'
+import { useEffect, useRef, useState, type CSSProperties, type RefObject, type PointerEvent as ReactPointerEvent } from 'react'
+import { catalogNumber, projectPath, projects, type Project, type VideoMedia } from './content'
+import { sitePath } from './paths'
 import { DiscFace } from './Disc'
 import { Star } from './Star'
 import { readSession, writeSession } from './session'
@@ -48,6 +49,22 @@ const count = projects.length
 const RANGE = 4
 const reducedQuery = '(prefers-reduced-motion: reduce)'
 
+/** Hovering the centre disc this long slides it right and plays its video on the left. */
+const PREVIEW_DELAY = 100
+/** How far (in disc places) the arc slides right while a video previews. */
+const PREVIEW_SHIFT = .8
+/** …and the previewed disc drops (world units) and shrinks, so it clears the masthead. */
+const PREVIEW_DROP = .24
+const PREVIEW_SHRINK = .36
+/** How long the pointer may stray outside the preview before it closes. */
+const PREVIEW_GRACE = 260
+
+/** The project's video, if it has one: the final piece first, then the process. */
+function previewVideo(p: Project): VideoMedia | undefined {
+  if (p.final?.kind === 'video' && p.final.src) return p.final
+  return p.process.find((m): m is VideoMedia => m.kind === 'video' && !!m.src)
+}
+
 const wrap = (i: number) => ((i % count) + count) % count
 const projectAt = (slot: number) => projects[wrap(slot)]
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -79,7 +96,8 @@ function tweenFor(source: Source, distance: number) {
 }
 
 type Spring = { x: number; v: number }
-type DiscState = { x: number; y: number; z: number; s: number; rx: number; ry: number; rz: number; hover: number }
+/** `f` (0 → 1) turns the disc to face the viewer, undoing the tilted world. */
+type DiscState = { x: number; y: number; z: number; s: number; rx: number; ry: number; rz: number; f: number; hover: number }
 
 type Sim = {
   L: number
@@ -96,6 +114,8 @@ type Sim = {
   perspective: number
   spread: number
   star: { x: Spring; y: Spring; r: Spring }
+  /** The disc whose video is playing; mix eases 0 → 1 as it slides right. */
+  preview: { slot: number | null; on: boolean; mix: number }
 }
 
 type Drag = {
@@ -117,7 +137,7 @@ const SIN30 = .5
  * tilted world), so discs never cut through each other: they are painted in
  * depth order instead of intersecting in a shared 3D space.
  */
-function discTransform(d: { x: number; y: number; z: number; s: number; rx: number; ry: number; rz: number }, unit: number, perspective: number) {
+function discTransform(d: { x: number; y: number; z: number; s: number; rx: number; ry: number; rz: number; f: number }, unit: number, perspective: number) {
   const x = d.x * unit
   const y = -d.y * unit
   const z = d.z * unit
@@ -127,6 +147,7 @@ function discTransform(d: { x: number; y: number; z: number; s: number; rx: numb
     transform:
       `perspective(${perspective.toFixed(1)}px) rotateX(30deg) rotateY(-30deg) scale(1.08) ` +
       `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) ` +
+      (d.f > .0005 ? `rotateY(${(30 * d.f).toFixed(3)}deg) rotateX(${(-30 * d.f).toFixed(3)}deg) ` : '') +
       `rotateX(${(-d.rx).toFixed(4)}rad) rotateY(${d.ry.toFixed(4)}rad) rotateZ(${(-d.rz).toFixed(4)}rad) scale(${d.s.toFixed(4)})`,
     zIndex: String(Math.round(1000 + depth)),
   }
@@ -220,7 +241,22 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
     perspective: 880,
     spread: 1,
     star: { x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, r: { x: 0, v: 0 } },
+    preview: { slot: null, on: false, mix: 0 },
   })
+  const [preview, setPreview] = useState<number | null>(null)
+  const previewEl = useRef<HTMLDivElement>(null)
+  const previewClosed = useRef<number | null>(null)
+  /** Redraws the scribble in place (same jitter), so it can track a moving disc. */
+  const followScribble = useRef<(() => void) | null>(null)
+  const lastPointer = useRef<{ x: number; y: number } | null>(null)
+
+  useEffect(() => {
+    const track = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') lastPointer.current = { x: event.clientX, y: event.clientY }
+    }
+    window.addEventListener('pointermove', track, { passive: true })
+    return () => window.removeEventListener('pointermove', track)
+  }, [])
   const discs = useRef(new Map<number, DiscState>())
   const slotEls = useRef(new Map<number, HTMLDivElement>())
   const spinEls = useRef(new Map<number, HTMLDivElement>())
@@ -244,27 +280,31 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
 
   function targetFor(slot: number, L: number, center: number, hover: number): DiscState {
     const s = sim.current
-    const m = slot - L
-    const h = Math.abs(m)
+    // While a video previews, the whole arc slides right.
+    const m = slot - (L - s.preview.mix * PREVIEW_SHIFT)
+    const h = Math.abs(slot - L)
     const active = slot === center
     const a = m * P.arc
     const live = !reduced.current
     const lean = live ? clamp(Math.sign(s.flow) * Math.sqrt(Math.abs(s.flow)) * P.flowLean, -P.flowLeanMax, P.flowLeanMax) : 0
     const dip = live ? Math.min(P.flowDipMax, Math.abs(s.flow) * P.flowDip) : 0
+    // The previewed disc also turns to face the viewer, a little lower and smaller.
+    const lift = s.preview.slot === slot ? s.preview.mix : 0
     let rx = 0
-    let ry = -a + lean * (active ? 1 : 1.12)
+    let ry = (-a + lean * (active ? 1 : 1.12)) * (1 - lift)
     if (hover > .001) {
       rx += hover * P.hoverTilt * s.pointer.y
       ry += hover * P.hoverTilt * s.pointer.x
     }
     return {
       x: Math.sin(a) * P.hGap * 2.4 * s.spread,
-      y: (active ? P.activeDiscY : 0) - dip * (active ? .7 : 1),
+      y: (active ? P.activeDiscY : 0) - dip * (active ? .7 : 1) - lift * PREVIEW_DROP,
       z: -Math.cos(a) * P.depthGap * 2.4 + P.depthGap * 2.4,
-      s: active ? 1 : Math.max(P.inactiveScale, 1 - h * (1 - P.inactiveScale) * .6),
+      s: (active ? 1 : Math.max(P.inactiveScale, 1 - h * (1 - P.inactiveScale) * .6)) * (1 - lift * PREVIEW_SHRINK),
       rx,
       ry,
-      rz: -lean * P.flowBank * (active ? .7 : 1),
+      rz: -lean * P.flowBank * (active ? .7 : 1) * (1 - lift),
+      f: lift,
       hover,
     }
   }
@@ -277,7 +317,7 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
     for (const slot of discs.current.keys()) if (!slotEls.current.has(slot)) discs.current.delete(slot)
     for (const [slot, el] of slotEls.current) {
       let d = discs.current.get(slot)
-      const wantHover = s.hovered === slot && s.spin.slot === null ? 1 : 0
+      const wantHover = s.hovered === slot && s.spin.slot === null && (!s.preview.on || s.preview.slot === slot) ? 1 : 0
       const hover = d ? d.hover + (wantHover - d.hover) * Math.min(1, dt * 10) : 0
       const goal = targetFor(slot, s.L, center, hover)
       if (!d) {
@@ -288,7 +328,7 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
         const h = Math.abs(slot - s.L)
         const rate = clamp(k - h * P.followFalloff, P.followMin, P.followTight)
         const A = reduced.current || dt === 0 ? 1 : Math.min(1, dt * rate)
-        for (const key of ['x', 'y', 'z', 's', 'rx', 'ry', 'rz'] as const) {
+        for (const key of ['x', 'y', 'z', 's', 'rx', 'ry', 'rz', 'f'] as const) {
           residual += Math.abs(goal[key] - d[key])
           d[key] += (goal[key] - d[key]) * A
         }
@@ -298,10 +338,15 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
       const placed = discTransform(d, s.unit, s.perspective)
       el.style.transform = placed.transform
       el.style.zIndex = placed.zIndex
+      if (s.preview.slot === slot && s.preview.mix > 0 && s.preview.mix < 1) {
+        followScribble.current?.()
+        refreshTag()
+      }
 
       const spinEl = spinEls.current.get(slot)
       if (spinEl) {
-        spinEl.style.opacity = clamp(1.25 - Math.abs(slot - s.L) * .28, 0, 1).toFixed(3)
+        const dim = s.preview.slot === slot ? 1 : 1 - s.preview.mix
+        spinEl.style.opacity = (clamp(1.25 - Math.abs(slot - s.L) * .28, 0, 1) * dim).toFixed(3)
         // Rainbow diffraction follows the angle of the disc, its travel and the pointer.
         const iris = (d.ry * 1.6 + d.rx * 1.2 + d.rz) * 57.3 + s.L * 38 + d.hover * s.pointer.x * 50
         spinEl.style.setProperty('--iris', `${iris.toFixed(1)}deg`)
@@ -383,6 +428,15 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
       if (p >= 1 || reduced.current) s.spin = { slot: null, x: 0, y: 0, reset: null }
     }
 
+    const pv = s.preview
+    const want = pv.on ? 1 : 0
+    if (reduced.current) pv.mix = want
+    else if (pv.mix !== want) {
+      pv.mix += (want - pv.mix) * Math.min(1, dt * 7)
+      if (Math.abs(want - pv.mix) < .002) pv.mix = want
+    }
+    if (!pv.on && pv.mix === 0) pv.slot = null
+
     if (!reduced.current) {
       const f = clamp(s.flow, -9, 9)
       stepSpring(s.star.x, clamp(-f * 13, -56, 56), 54, 7.4, dt)
@@ -400,7 +454,8 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
     const { x, y, r } = s.star
     const starBusy = [x, y, r].some((sp) => Math.abs(sp.x) > .05 || Math.abs(sp.v) > .05)
     const busy = s.dragging || !!s.tween || s.inertia !== 0 || s.spring !== 0 || s.flow !== 0 ||
-      s.L !== Math.round(s.L) || residual > .002 || starBusy || s.spin.slot !== null
+      s.L !== Math.round(s.L) || residual > .002 || starBusy || s.spin.slot !== null ||
+      pv.mix !== want
     raf.current = busy ? requestAnimationFrame(loop) : 0
     const still = !s.dragging && !s.tween && s.inertia === 0 && s.spring === 0 && Math.abs(s.flow) < .5
     if (still !== settledRef.current) {
@@ -582,7 +637,7 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
   useEffect(() => () => cancelAnimationFrame(raf.current), [])
 
   // The scribble is redrawn at 10 fps with fresh jitter, so it "boils" like a hand-drawn line.
-  const scribbleSlot = hoverSlot !== null && canHover.current && !opening ? hoverSlot : null
+  const scribbleSlot = preview ?? (hoverSlot !== null && canHover.current && !opening ? hoverSlot : null)
   useEffect(() => {
     const path = scribble.current
     if (!path) return
@@ -592,19 +647,93 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
     }
     const startAngle = -Math.PI / 2 - .6 + Math.random() * 1.2
     let tick = 1
-    const draw = () => {
+    const render = (seedTick: number) => {
       const face = slotEls.current.get(scribbleSlot)?.querySelector('.disc-face')
       const ellipse = face && discEllipse(face)
       if (!ellipse) return
-      path.setAttribute('d', scribblePath(ellipse, 977 + (reduced.current ? 1 : tick++) * 7919, startAngle))
+      path.setAttribute('d', scribblePath(ellipse, 977 + (reduced.current ? 1 : seedTick) * 7919, startAngle))
     }
+    const draw = () => render(tick++)
+    followScribble.current = () => render(Math.max(1, tick - 1))
     draw()
     path.dataset.on = 'false'
     void path.getBoundingClientRect()
     path.dataset.on = 'true'
     const timer = window.setInterval(draw, 1000 / SCRIBBLE.fps)
-    return () => window.clearInterval(timer)
+    return () => {
+      window.clearInterval(timer)
+      followScribble.current = null
+    }
   }, [scribbleSlot])
+
+  /* ---------------- video preview ---------------- */
+
+  // Hovering the centre disc for PREVIEW_DELAY opens its preview.
+  useEffect(() => {
+    if (preview !== null || opening || !settled || hoverSlot === null || hoverSlot !== base) return
+    if (!previewVideo(projectAt(hoverSlot))) return
+    if (previewClosed.current === hoverSlot) return
+    const timer = window.setTimeout(() => setPreview(hoverSlot), PREVIEW_DELAY)
+    return () => window.clearTimeout(timer)
+  }, [preview, opening, settled, hoverSlot, base])
+
+  // After a preview closes, the pointer must leave that disc before it can open again.
+  useEffect(() => {
+    if (hoverSlot !== previewClosed.current) previewClosed.current = null
+  }, [hoverSlot])
+
+  useEffect(() => {
+    const pv = sim.current.preview
+    pv.on = preview !== null
+    if (preview !== null) pv.slot = preview
+    else previewClosed.current = pv.slot !== null && sim.current.hovered === pv.slot ? pv.slot : null
+    if (tag.current) tag.current.dataset.visible = 'false'
+    kick()
+  }, [preview])
+
+  // Another disc reaching the centre closes the preview.
+  useEffect(() => {
+    if (preview !== null && base !== preview) setPreview(null)
+  }, [base, preview])
+
+  // The preview stays open while the pointer is anywhere between the video and the disc.
+  useEffect(() => {
+    if (preview === null) return
+    let timer = 0
+    // Inside = on the disc, on the video, or in the band that joins them.
+    function inside(x: number, y: number) {
+      const face = slotEls.current.get(preview!)?.querySelector('.disc-face')
+      const e = face && discEllipse(face)
+      const v = previewEl.current?.getBoundingClientRect()
+      if (e) {
+        const det = e.ax * e.by - e.ay * e.bx
+        const px = x - e.cx, py = y - e.cy
+        const u = (px * e.by - py * e.bx) / det
+        const w = (e.ax * py - e.ay * px) / det
+        if (u * u + w * w <= 1.15) return true
+      }
+      if (!v || !v.width) return false
+      const right = e ? Math.max(v.right, e.cx) : v.right
+      const top = e ? Math.min(v.top, e.cy) : v.top
+      return x >= v.left - 12 && x <= right && y >= top - 12 && y <= v.bottom + 12
+    }
+    function onMove(event: PointerEvent) {
+      if (inside(event.clientX, event.clientY)) {
+        window.clearTimeout(timer)
+        timer = 0
+      } else if (!timer) {
+        timer = window.setTimeout(() => setPreview(null), PREVIEW_GRACE)
+      }
+    }
+    const leave = () => setPreview(null)
+    window.addEventListener('pointermove', onMove)
+    document.documentElement.addEventListener('pointerleave', leave)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('pointermove', onMove)
+      document.documentElement.removeEventListener('pointerleave', leave)
+    }
+  }, [preview])
 
   /* ---------------- pointer ---------------- */
 
@@ -631,7 +760,8 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
   function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     const s = sim.current
     s.pointer = { x: (event.clientX / innerWidth) * 2 - 1, y: -((event.clientY / innerHeight) * 2 - 1) }
-    const over = event.pointerType === 'mouse' ? slotFromEvent(event) : null
+    let over = event.pointerType === 'mouse' ? slotFromEvent(event) : null
+    if (s.preview.on && over !== s.preview.slot) over = null
     if (over !== s.hovered) {
       s.hovered = over
       setHoverSlot(over)
@@ -655,6 +785,7 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
       s.tween = null
       s.inertia = 0
       s.spring = 0
+      setPreview(null)
       if (d.mode === 'scroll') {
         s.dragging = true
       } else {
@@ -703,6 +834,15 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
     kick()
   }
 
+  /** Re-checks the "Abrir" tag when a disc slides out from under a still pointer. */
+  function refreshTag() {
+    const el = tag.current
+    const p = lastPointer.current
+    if (!el || !p) return
+    const hit = document.elementFromPoint(p.x, p.y)
+    el.dataset.visible = String(!!hit?.closest('[data-center="true"], .disc-preview video'))
+  }
+
   function moveTag(event: ReactPointerEvent) {
     const el = tag.current
     if (!el || event.pointerType !== 'mouse') return
@@ -724,6 +864,7 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
       <div
         ref={stage}
         className="disc-stage"
+        data-preview={preview !== null}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
@@ -782,7 +923,20 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
         </div>
       </div>
       <svg className="scribble" aria-hidden="true"><path ref={scribble} pathLength={1} data-on="false" /></svg>
+      <DiscPreview
+        slot={preview}
+        boxRef={previewEl}
+        onOpen={open}
+        onPointerMove={(event) => {
+          const el = tag.current
+          if (!el || event.pointerType !== 'mouse') return
+          el.dataset.visible = 'true'
+          el.style.translate = `${event.clientX}px ${event.clientY}px`
+        }}
+        onPointerLeave={() => { if (tag.current) tag.current.dataset.visible = 'false' }}
+      />
       <DiscInfo
+        lift={preview !== null}
         slot={scribbleSlot ?? ((!canHover.current || matchMedia('(max-width: 700px)').matches) && settled && !opening ? center : null)}
         center={center}
       />
@@ -811,7 +965,7 @@ export function Gallery({ opening, arrivalDelay }: { opening: boolean; arrivalDe
 }
 
 /** Announces the disc under the pointer (or the centre disc on touch screens). */
-function DiscInfo({ slot, center }: { slot: number | null; center: number }) {
+function DiscInfo({ slot, center, lift }: { slot: number | null; center: number; lift: boolean }) {
   const [shown, setShown] = useState<number | null>(slot)
   useEffect(() => {
     if (slot !== null) {
@@ -826,7 +980,7 @@ function DiscInfo({ slot, center }: { slot: number | null; center: number }) {
   const touch = !matchMedia('(hover: hover)').matches
   const rows = [['Ano', item.year], ['Função', item.role]].filter(([, v]) => v) as [string, string][]
   return (
-    <aside className="disc-info" data-visible={slot !== null} aria-hidden="true">
+    <aside className="disc-info" data-visible={slot !== null} data-lift={lift} aria-hidden="true">
       <div className="disc-info-inner" key={shown}>
         <p className="disc-info-kicker"><span>Nº {catalogNumber(item)}</span><span>{item.category}</span></p>
         <p className="disc-info-title">{item.title}</p>
@@ -841,5 +995,50 @@ function DiscInfo({ slot, center }: { slot: number | null; center: number }) {
         </p>
       </div>
     </aside>
+  )
+}
+
+/** The hovered disc's video, playing muted on the left while the disc sits to the right. */
+function DiscPreview({ slot, boxRef, onOpen, onPointerMove, onPointerLeave }: {
+  slot: number | null
+  boxRef: RefObject<HTMLDivElement | null>
+  onOpen: (p: Project) => void
+  onPointerMove: (event: ReactPointerEvent) => void
+  onPointerLeave: () => void
+}) {
+  const [shown, setShown] = useState<number | null>(slot)
+  useEffect(() => {
+    if (slot !== null) {
+      setShown(slot)
+      return
+    }
+    const timer = window.setTimeout(() => setShown(null), 420)
+    return () => window.clearTimeout(timer)
+  }, [slot])
+  const item = shown === null ? null : projectAt(shown)
+  const video = item ? previewVideo(item) : undefined
+  return (
+    <div className="disc-preview" ref={boxRef} data-visible={slot !== null && !!video} aria-hidden="true">
+      {video && item && (
+        <figure className="disc-preview-frame" key={shown}>
+        <video
+          onClick={() => item && onOpen(item)}
+          onPointerMove={onPointerMove}
+          onPointerLeave={onPointerLeave}
+          src={sitePath(video.src)}
+          poster={video.poster ? sitePath(video.poster) : undefined}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+        />
+          <figcaption>
+            <span><i className="disc-preview-dot" />Nº {catalogNumber(item)}</span>
+            <span>Clique para abrir</span>
+          </figcaption>
+        </figure>
+      )}
+    </div>
   )
 }

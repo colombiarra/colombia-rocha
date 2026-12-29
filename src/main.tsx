@@ -314,7 +314,25 @@ function InnerPage({ page, children }: { page: Page; children: ReactNode }) {
 
 /* ---------------- project page ---------------- */
 
-function MediaView({ item, eager = false, variant }: { item: Media | Cover; eager?: boolean; variant?: 'hero' | 'process' }) {
+/** The project's film, if it has one: the final piece, else the first video of the process. */
+function filmOf(project: Project): Media | undefined {
+  if (project.final && project.final.kind !== 'image') return project.final
+  return project.process.find((m) => m.kind !== 'image')
+}
+
+/** Asks a YouTube/Vimeo player to start on its own, muted. */
+function autoplayEmbed(src: string) {
+  const url = new URL(src, location.href)
+  url.searchParams.set('autoplay', '1')
+  url.searchParams.set('mute', '1')
+  url.searchParams.set('muted', '1')
+  return url.toString()
+}
+
+function MediaView({ item, eager = false, variant, autoPlay = false }: { item: Media | Cover; eager?: boolean; variant?: 'hero' | 'process'; autoPlay?: boolean }) {
+  // A film that opens the page starts playing right away (muted, as browsers require),
+  // so it shows its own frames instead of a still cover; reduced motion keeps it still.
+  const play = autoPlay && !matchMedia(reducedMotion).matches
   if (item.kind === 'color') {
     return (
       <figure className="media media-swatch" data-variant={variant}>
@@ -328,12 +346,22 @@ function MediaView({ item, eager = false, variant }: { item: Media | Cover; eage
     <figure className="media" data-variant={variant}>
       {item.kind === 'image' && <img src={sitePath(item.src)} alt={item.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />}
       {item.kind === 'video' && (
-        <video aria-label={item.label} src={sitePath(item.src)} poster={item.poster && sitePath(item.poster)} controls playsInline preload="metadata">
+        <video
+          aria-label={item.label}
+          src={sitePath(item.src)}
+          poster={play ? undefined : item.poster && sitePath(item.poster)}
+          controls
+          playsInline
+          autoPlay={play}
+          muted={play}
+          loop={play}
+          preload={play ? 'auto' : 'metadata'}
+        >
           {item.captions && <track src={sitePath(item.captions)} kind="captions" srcLang="pt-BR" label="Português" default />}
         </video>
       )}
       {item.kind === 'embed' && (
-        <div className="embed"><iframe src={sitePath(item.src)} title={item.label} loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen /></div>
+        <div className="embed"><iframe src={play ? autoplayEmbed(sitePath(item.src)) : sitePath(item.src)} title={item.label} loading={play ? 'eager' : 'lazy'} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen /></div>
       )}
       {item.caption && <figcaption>{item.caption}</figcaption>}
     </figure>
@@ -367,22 +395,37 @@ function ProjectPage({ project }: { project: Project }) {
   const hasText = !!project.summary?.length
 
   const accent = projectAccent(project)
+  const film = filmOf(project)
+  const disc = <DiscFace project={project} style={{ viewTransitionName: 'disc' } as CSSProperties} />
+  const hero = (
+    <header className="project-hero" data-after-film={!!film}>
+      {film && <div className="hero-disc">{disc}</div>}
+      <p className="kicker"><span>Nº {n}</span></p>
+      <h1 aria-label={project.title}><Letters text={project.title} /></h1>
+      <p className="byline">{line}</p>
+    </header>
+  )
 
   return (
     <InnerPage page="project">
       <article className="project" style={accent ? { '--project': accent } as CSSProperties : undefined}>
-        <header className="project-hero">
-          <p className="kicker"><span>Nº {n}</span></p>
-          <h1 aria-label={project.title}><Letters text={project.title} /></h1>
-          <p className="byline">{line}</p>
-        </header>
-
-        <section className="screening" aria-label="Peça final">
-          <div className="screening-disc">
-            <DiscFace project={project} style={{ viewTransitionName: 'disc' } as CSSProperties} />
-          </div>
-          <MediaView item={project.final ?? project.cover} eager variant="hero" />
-        </section>
+        {film ? (
+          // A video project opens on the film itself; the title follows.
+          <>
+            <section className="screening" data-first aria-label="Peça final">
+              <MediaView item={film} eager variant="hero" autoPlay />
+            </section>
+            {hero}
+          </>
+        ) : (
+          <>
+            {hero}
+            <section className="screening" aria-label="Peça final">
+              <div className="screening-disc">{disc}</div>
+              <MediaView item={project.final ?? project.cover} eager variant="hero" />
+            </section>
+          </>
+        )}
 
         {(project.demo || project.provisional) && (
           <p className="notice" role="note">
